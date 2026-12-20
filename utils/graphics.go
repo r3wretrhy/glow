@@ -130,6 +130,9 @@ func KittyGraphicsOK(optionsID int, payload []byte) bool {
 // resolved against the current working directory.
 func FileBaseURL(path string) string {
 	dir := filepath.Dir(path)
+	if isWindowsDrivePath(path) && len(dir) == 2 && dir[1] == ':' {
+		dir += "/"
+	}
 	if !isWindowsDrivePath(dir) {
 		if abs, err := filepath.Abs(dir); err == nil {
 			dir = abs
@@ -141,8 +144,11 @@ func FileBaseURL(path string) string {
 		// form a valid file URL path: /C:/Users/x.
 		s = "/" + s
 	}
+	if !strings.HasSuffix(s, "/") {
+		s += "/"
+	}
 	u := url.URL{Scheme: "file", Path: s}
-	return u.String() + "/"
+	return u.String()
 }
 
 // isWindowsDrivePath reports whether the path starts with a Windows drive

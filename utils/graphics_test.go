@@ -146,14 +146,21 @@ func TestFileBaseURL(t *testing.T) {
 	}{
 		// Windows-style absolute paths resolve the same everywhere.
 		{"C:/Users/x/test.md", "file:///C:/Users/x/"},
+		{"C:/test.md", "file:///C:/"},
 	}
 	// Unix-style absolute paths are absolute only on Unix; on Windows they
 	// resolve against the current drive.
 	if runtime.GOOS != "windows" {
-		tests = append(tests, struct {
-			path string
-			want string
-		}{"/tmp/docs/test.md", "file:///tmp/docs/"})
+		tests = append(tests,
+			struct {
+				path string
+				want string
+			}{"/tmp/docs/test.md", "file:///tmp/docs/"},
+			struct {
+				path string
+				want string
+			}{"/test.md", "file:///"},
+		)
 	}
 
 	for _, tc := range tests {

@@ -12,8 +12,8 @@ import (
 
 // findGitHubREADME tries to find the correct README filename in a repository using GitHub API.
 func findGitHubREADME(u *url.URL) (*source, error) {
-	owner, repo, ok := strings.Cut(strings.TrimPrefix(u.Path, "/"), "/")
-	if !ok {
+	owner, repo, ok := strings.Cut(trimClonePath(u.Path), "/")
+	if !ok || owner == "" || repo == "" {
 		return nil, fmt.Errorf("invalid url: %s", u.String())
 	}
 

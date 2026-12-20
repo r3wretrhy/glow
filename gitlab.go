@@ -12,12 +12,12 @@ import (
 
 // findGitLabREADME tries to find the correct README filename in a repository using GitLab API.
 func findGitLabREADME(u *url.URL) (*source, error) {
-	owner, repo, ok := strings.Cut(strings.TrimPrefix(u.Path, "/"), "/")
-	if !ok {
+	project := trimClonePath(u.Path)
+	if project == "" || !strings.Contains(project, "/") {
 		return nil, fmt.Errorf("invalid url: %s", u.String())
 	}
 
-	projectPath := url.QueryEscape(owner + "/" + repo)
+	projectPath := url.QueryEscape(project)
 
 	type readme struct {
 		ReadmeURL string `json:"readme_url"`

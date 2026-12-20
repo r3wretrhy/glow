@@ -59,7 +59,7 @@ func readmeURL(path string) (*source, error) {
 }
 
 func githubReadmeURL(path string) *url.URL {
-	path = strings.TrimPrefix(path, protoGithub)
+	path = trimClonePath(strings.TrimPrefix(path, protoGithub))
 	parts := strings.Split(path, "/")
 	if len(parts) != 2 {
 		// custom hostnames are not supported yet
@@ -70,7 +70,7 @@ func githubReadmeURL(path string) *url.URL {
 }
 
 func gitlabReadmeURL(path string) *url.URL {
-	path = strings.TrimPrefix(path, protoGitlab)
+	path = trimClonePath(strings.TrimPrefix(path, protoGitlab))
 	parts := strings.Split(path, "/")
 	if len(parts) != 2 {
 		// custom hostnames are not supported yet
@@ -78,6 +78,17 @@ func gitlabReadmeURL(path string) *url.URL {
 	}
 	u, _ := url.Parse(gitlabURL.String())
 	return u.JoinPath(path)
+}
+
+// trimClonePath returns the repository path from a clone or browser URL.
+// Those URLs often have a trailing slash or a ".git" suffix, which the
+// README APIs reject.
+func trimClonePath(path string) string {
+	path = strings.Trim(path, "/")
+	if strings.HasSuffix(strings.ToLower(path), ".git") {
+		path = strings.Trim(path[:len(path)-len(".git")], "/")
+	}
+	return path
 }
 
 func isURL(path string) bool {
